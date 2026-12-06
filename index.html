@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMR Answer Sheet Generator</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Client-side PDF generation via jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Application Header + Exam Clock -->
+    <header class="app-header no-print">
+      <div class="header-title">
+        <h1>OMR Answer Sheet Generator</h1>
+        <span class="badge">A4 Examination Standard</span>
+      </div>
+
+      <div class="header-right-cluster">
+        <!-- Exam Clock Module -->
+        <div class="exam-clock" id="examClock" role="region" aria-label="Exam Clock">
+          <div class="clock-controls-top">
+            <select id="clockMode" class="clock-select" aria-label="Timer Mode">
+              <option value="countdown-120" selected>120m</option>
+              <option value="countdown-custom">Custom Min</option>
+              <option value="stopwatch">Stopwatch</option>
+            </select>
+
+            <input
+              type="number"
+              id="customMinutesInput"
+              class="clock-custom-input"
+              min="1"
+              max="300"
+              value="60"
+              title="Custom minutes (1-300)"
+              aria-label="Custom countdown minutes"
+              hidden
+            />
+
+            <span id="clockDisplay" class="clock-readout" aria-live="off">02:00:00</span>
+          </div>
+
+          <div class="clock-buttons">
+            <button type="button" id="clockStartBtn" class="clock-btn clock-btn-primary">
+              Start
+            </button>
+            <button type="button" id="clockPauseBtn" class="clock-btn" disabled>
+              Pause
+            </button>
+            <button type="button" id="clockResetBtn" class="clock-btn">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="status-pill" aria-live="polite">
+          <span id="attemptedCounter">Answered: 0 / 100</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION A: OMR CONFIGURATION -->
+    <section class="card config-panel no-print" aria-labelledby="configHeading">
+      <div class="section-label-row">
+        <h2 id="configHeading">Section A: OMR Configuration</h2>
+        <span class="hint-text">Adjust layout anytime without losing marked answers</span>
+      </div>
+
+      <div class="config-grid">
+        <!-- Input 1: Number of Questions -->
+        <div class="form-group">
+          <label for="questionCount">1. Number of Questions</label>
+          <select id="questionCount" name="questionCount">
+            <option value="25">25 Questions</option>
+            <option value="50">50 Questions</option>
+            <option value="100" selected>100 Questions</option>
+            <option value="150">150 Questions</option>
+            <option value="200">200 Questions</option>
+          </select>
+        </div>
+
+        <!-- Input 2: Number of Options -->
+        <div class="form-group">
+          <label for="optionCount">2. Number of Options</label>
+          <select id="optionCount" name="optionCount">
+            <option value="4" selected>4 Options (A, B, C, D)</option>
+            <option value="5">5 Options (A, B, C, D, E)</option>
+          </select>
+        </div>
+
+        <!-- Input 3: OMR Layout -->
+        <div class="form-group">
+          <label for="columnCount">3. OMR Column Layout</label>
+          <select id="columnCount" name="columnCount">
+            <option value="1">Single Column (1 Col)</option>
+            <option value="2">Two Columns (2 Cols)</option>
+            <option value="3">Three Columns (3 Cols)</option>
+            <option value="4" selected>Four Columns (4 Cols)</option>
+          </select>
+        </div>
+
+        <!-- Generate Action -->
+        <div class="form-group form-action">
+          <button type="button" id="generateBtn" class="btn btn-primary">
+            Generate OMR Sheet
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION B: INTERACTIVE OMR SHEET -->
+    <section class="sheet-wrapper" aria-labelledby="sheetHeading">
+      <div class="section-bar no-print">
+        <h2 id="sheetHeading">Section B: Interactive OMR Answer Sheet</h2>
+        <div class="sheet-meta-info">
+          <span id="layoutSummary">100 Questions • 4 Options • 2 Columns</span>
+          <button type="button" id="clearSheetBtn" class="btn btn-ghost" title="Clear all marked answers">
+            Clear All Marks
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable / Downloadable A4 Sheet Representation -->
+      <article id="omrSheet" class="omr-paper" data-cols="2" data-opts="4">
+        <!-- Corner Alignment Fiducial Marks (Authentic OMR Style) -->
+        <span class="fiducial top-left" aria-hidden="true"></span>
+        <span class="fiducial top-right" aria-hidden="true"></span>
+        <span class="fiducial bottom-left" aria-hidden="true"></span>
+        <span class="fiducial bottom-right" aria-hidden="true"></span>
+
+        <!-- Sheet Header -->
+        <div class="omr-sheet-header">
+          <div class="omr-title-block">
+            <div class="omr-main-title">OMR ANSWER SHEET</div>
+            <div class="omr-sub-title">CIVIL SERVICES PRELIMINARY EXAMINATION — PRACTICE RESPONSE SHEET</div>
+          </div>
+          <div class="omr-score-box">
+            <span class="score-box-label">ATTEMPTED</span>
+            <span id="sheetAttemptedBox" class="score-box-value">0 / 100</span>
+          </div>
+        </div>
+
+        <!-- Candidate Details Grid (Editable directly on sheet & exported to PDF) -->
+        <div class="candidate-grid">
+          <div class="field-box">
+            <label for="candidateName">CANDIDATE NAME</label>
+            <input type="text" id="candidateName" placeholder="Enter Full Name" maxlength="48" />
+          </div>
+          <div class="field-box">
+            <label for="rollNumber">ROLL NUMBER</label>
+            <input type="text" id="rollNumber" placeholder="e.g. 0845192" maxlength="20" />
+          </div>
+          <div class="field-box">
+            <label for="examDate">DATE</label>
+            <input type="text" id="examDate" placeholder="DD / MM / YYYY" maxlength="20" />
+          </div>
+          <div class="field-box">
+            <label for="subjectName">TEST / SUBJECT</label>
+            <input type="text" id="subjectName" placeholder="e.g. Paper-I / Mock 01" maxlength="40" />
+          </div>
+        </div>
+
+        <!-- Instructions Box -->
+        <div class="omr-instructions">
+          <strong>INSTRUCTIONS:</strong>
+          <span>1. Click a circle to darken it completely (●).</span>
+          <span>2. Click another option in the same row to change your response.</span>
+          <span>3. Click an already darkened circle to clear it (◯).</span>
+          <span>4. Only one response per question is permitted.</span>
+        </div>
+
+        <!-- Dynamic Questions Grid -->
+        <div id="omrGrid" class="omr-grid" role="group" aria-label="OMR Question Bubbles">
+          <!-- Populated dynamically by script.js -->
+        </div>
+
+        <footer class="omr-sheet-footer">
+          <span>SIDE-1 • USE BLACK / BLUE BALL POINT PEN FOR OFFLINE PRINT</span>
+          <span id="footerConfigStamp">100 Qs | 4 Options | 2 Columns</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- SECTION C: FINISH AND DOWNLOAD -->
+    <section class="card action-panel no-print" aria-labelledby="finishHeading">
+      <div class="action-panel-content">
+        <div>
+          <h2 id="finishHeading">Section C: Finish and Download</h2>
+          <p class="action-desc">
+            Export an A4 portrait PDF preserving your exact darkened responses, or print directly.
+          </p>
+        </div>
+        <div class="action-buttons">
+          <button type="button" id="printBtn" class="btn btn-secondary">
+            Print OMR Sheet
+          </button>
+          <button type="button" id="downloadPdfBtn" class="btn btn-primary">
+            Finish &amp; Download Answer Sheet
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

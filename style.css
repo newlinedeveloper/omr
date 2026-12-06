@@ -1,0 +1,727 @@
+/* ==========================================================================
+   1. DESIGN TOKENS & RESET
+   ========================================================================== */
+:root {
+  --bg-page: #f4f6f9;
+  --bg-surface: #ffffff;
+  --ink-primary: #111827;
+  --ink-secondary: #4b5563;
+  --ink-muted: #6b7280;
+  --border-subtle: #d1d5db;
+  --border-strong: #1f2937;
+  --accent-blue: #1d4ed8;
+  --accent-blue-hover: #1e40af;
+  --accent-blue-soft: #eff6ff;
+  --warn-amber-bg: #fffbeb;
+  --warn-amber-border: #d97706;
+  --warn-amber-ink: #92400e;
+  --alert-red-bg: #fef2f2;
+  --alert-red-border: #b91c1c;
+  --alert-red-ink: #991b1b;
+
+  /* Dynamic OMR sizing variables updated per column/option configuration */
+  --omr-cols: 2;
+  --bubble-size: 24px;
+  --bubble-font: 11px;
+  --bubble-gap: 8px;
+  --qnum-width: 34px;
+  --qnum-font: 13px;
+  --row-pad-y: 6px;
+  --row-pad-x: 8px;
+  --col-gap: 18px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   2. APPLICATION SHELL, HEADER & EXAM CLOCK
+   ========================================================================== */
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 14px 20px;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  border: 1px solid #bfdbfe;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.header-right-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Exam Clock Module */
+.exam-clock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #f9fafb;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+
+.exam-clock.is-warning {
+  background: var(--warn-amber-bg);
+  border-color: var(--warn-amber-border);
+}
+
+.exam-clock.is-expired {
+  background: var(--alert-red-bg);
+  border-color: var(--alert-red-border);
+}
+
+.clock-controls-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clock-select {
+  height: 28px;
+  padding: 0 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.clock-custom-input {
+  width: 58px;
+  height: 28px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-custom-input[hidden] {
+  display: none;
+}
+
+.clock-readout {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 78px;
+  text-align: center;
+}
+
+.exam-clock.is-warning .clock-readout {
+  color: var(--warn-amber-ink);
+}
+
+.exam-clock.is-expired .clock-readout {
+  color: var(--alert-red-ink);
+}
+
+.clock-buttons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.clock-btn {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.clock-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: #f3f4f6;
+}
+
+.clock-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.clock-btn-primary {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #ffffff;
+}
+
+.clock-btn-primary:hover:not(:disabled) {
+  background: var(--accent-blue-hover);
+  border-color: var(--accent-blue-hover);
+}
+
+.status-pill {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: #f9fafb;
+  border: 1px solid var(--border-strong);
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 18px 20px;
+}
+
+.section-label-row,
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.section-label-row h2,
+.section-bar h2,
+.action-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-primary);
+}
+
+.hint-text {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   3. SECTION A: CONFIGURATION PANEL
+   ========================================================================== */
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.form-group select {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.form-group select:focus {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 1px;
+  border-color: var(--accent-blue);
+}
+
+/* ==========================================================================
+   4. BUTTONS
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background-color: var(--accent-blue);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-blue-hover);
+}
+
+.btn-secondary {
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background-color: #f3f4f6;
+}
+
+.btn-ghost {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  background-color: #ffffff;
+  color: var(--ink-secondary);
+  border-color: var(--border-subtle);
+}
+
+.btn-ghost:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   5. SECTION B: EXAMINATION OMR SHEET (A4 PROPORTION & ZERO OVERLAP)
+   ========================================================================== */
+.sheet-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-meta-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.omr-paper {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 2px solid #111827;
+  padding: 24px 26px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Optical scanner corner fiducial squares */
+.fiducial {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #111827;
+}
+.fiducial.top-left { top: 8px; left: 8px; }
+.fiducial.top-right { top: 8px; right: 8px; }
+.fiducial.bottom-left { bottom: 8px; left: 8px; }
+.fiducial.bottom-right { bottom: 8px; right: 8px; }
+
+.omr-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 2px solid #111827;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.omr-main-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #111827;
+}
+
+.omr-sub-title {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #374151;
+  margin-top: 2px;
+}
+
+.omr-score-box {
+  border: 1.5px solid #111827;
+  padding: 6px 14px;
+  text-align: center;
+  min-width: 120px;
+  background: #f9fafb;
+}
+
+.score-box-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #4b5563;
+}
+
+.score-box-value {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Candidate Metadata Fields */
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.field-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #374151;
+  padding: 6px 10px;
+  min-width: 0;
+}
+
+.field-box label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.field-box input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  border-bottom: 1px dashed #9ca3af;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #111827;
+  padding: 2px 4px;
+  background: transparent;
+}
+
+.field-box input:focus {
+  outline: none;
+  border-bottom-color: var(--accent-blue);
+}
+
+/* Instructions Bar */
+.omr-instructions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.74rem;
+  color: #1f2937;
+  background: #f9fafb;
+  border: 1px solid #9ca3af;
+  padding: 7px 10px;
+  margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   6. OMR QUESTIONS GRID & BUBBLES (STRICT NON-OVERLAPPING CSS GRID)
+   ========================================================================== */
+.omr-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--omr-cols), minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: 0;
+  align-items: start;
+}
+
+.omr-column {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #374151;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.omr-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px var(--row-pad-x);
+  background: #f3f4f6;
+  border-bottom: 1px solid #374151;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #111827;
+}
+
+.omr-col-header-labels {
+  display: flex;
+  align-items: center;
+  gap: var(--bubble-gap);
+}
+
+.omr-col-header-labels span {
+  display: inline-block;
+  width: var(--bubble-size);
+  text-align: center;
+}
+
+.omr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--row-pad-y) var(--row-pad-x);
+  border-bottom: 1px solid #e5e7eb;
+  min-width: 0;
+}
+
+.omr-row:last-child {
+  border-bottom: none;
+}
+
+.omr-row:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.q-num {
+  flex: 0 0 var(--qnum-width);
+  width: var(--qnum-width);
+  font-size: var(--qnum-font);
+  font-weight: 700;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bubble-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bubble-gap);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* CRITICAL OMR BUBBLE SPECIFICATION:
+   - Unselected: crisp white circle with dark outline + centered option letter
+   - Selected: 100% solid black filled circle (#000000), no inner ring/dot */
+.omr-bubble {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 var(--bubble-size);
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  min-width: var(--bubble-size);
+  min-height: var(--bubble-size);
+  max-width: var(--bubble-size);
+  max-height: var(--bubble-size);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1.5px solid #111827;
+  background-color: #ffffff;
+  color: #111827;
+  font-family: inherit;
+  font-size: var(--bubble-font);
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.omr-bubble:hover:not(.selected) {
+  background-color: #eff6ff;
+  border-color: var(--accent-blue);
+}
+
+.omr-bubble:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Completely filled solid black circle when marked */
+.omr-bubble.selected {
+  background-color: #000000 !important;
+  border-color: #000000 !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+.omr-sheet-footer {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1.5px solid #111827;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+/* ==========================================================================
+   7. SECTION C: FINISH & DOWNLOAD PANEL
+   ========================================================================== */
+.action-panel-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.action-desc {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   8. RESPONSIVE BREAKPOINTS (PREVENTS NARROW VIEWPORT OVERFLOW)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .config-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .candidate-grid {
+    grid-template-columns: 1fr;
+  }
+  .omr-paper {
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   9. PRINT STYLESHEET (A4 PORTRAIT)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell {
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .omr-paper {
+    max-width: 100%;
+    border: 1.5px solid #000000;
+    box-shadow: none;
+    padding: 12px 14px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .omr-bubble.selected {
+    background-color: #000000 !important;
+    border-color: #000000 !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
